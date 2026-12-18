@@ -36,9 +36,14 @@ def calibrate_turn_sign(rig: FlyRig) -> float:
     return 1.0 if turned_left else -1.0      # sign that makes a positive command turn left
 
 
-def steer(rig: FlyRig, target_xy, turn_sign: float) -> np.ndarray:
-    """Drive signal that heads the fly toward target_xy."""
+def steer(rig: FlyRig, target_xy, turn_sign: float,
+          base: float = BASE_DRIVE, max_turn: float = MAX_TURN) -> np.ndarray:
+    """Drive signal that heads the fly toward target_xy.
+
+    base is the forward drive (bigger = faster walking) and max_turn the most that is added
+    to one side and taken from the other. Keep base +/- max_turn between about 0.4 and 1.2.
+    """
     to_target = np.asarray(target_xy) - thorax_xy(rig)
     error = wrap(math.atan2(to_target[1], to_target[0]) - yaw(rig))
-    turn = turn_sign * float(np.clip(GAIN * error, -MAX_TURN, MAX_TURN))
-    return np.array([BASE_DRIVE + turn, BASE_DRIVE - turn])
+    turn = turn_sign * float(np.clip(GAIN * error, -max_turn, max_turn))
+    return np.array([base + turn, base - turn])

@@ -10,6 +10,7 @@ from flygym.compose import FlatGroundWorld
 from flygym.utils.math import Rotation3D
 
 from fly_rps.arena import add_pads
+from fly_rps.swat import add_swatter
 from flygym_demo.complex_terrain import (
     HybridControllerObservation,
     HybridTurningController,
@@ -21,6 +22,9 @@ from flygym_demo.complex_terrain import (
 
 
 ARENA_CAMERA = "arena"
+CAMERA_POS = (-12.0, 0.0, 18.0)      # mm; about 45 degrees down onto the arena
+CAMERA_TARGET = (6.0, 0.0, 0.0)
+CAMERA_FOVY = 45.0
 
 
 def _look_at_axes(pos, target) -> tuple:
@@ -65,6 +69,7 @@ def build_rig(
     fly = make_locomotion_fly(name="fly", add_adhesion=True, colorize=True)
     world = FlatGroundWorld()
     add_pads(world)
+    add_swatter(world)
     world.add_fly(
         fly,
         [0, 0, 0.8],                           # spawn position in mm (x, y, z)
@@ -73,12 +78,11 @@ def build_rig(
         add_ground_contact_sensors=False,
     )
     if camera_res is not None:
-        cam_pos, cam_target = (-12.0, 0.0, 18.0), (6.0, 0.0, 0.0)   # mm; ~45 degrees down
         world.mjcf_root.worldbody.add_camera(
             name=ARENA_CAMERA,
-            pos=cam_pos,
-            fovy=45.0,
-            **Rotation3D("xyaxes", _look_at_axes(cam_pos, cam_target)).as_kwargs(),
+            pos=CAMERA_POS,
+            fovy=CAMERA_FOVY,
+            **Rotation3D("xyaxes", _look_at_axes(CAMERA_POS, CAMERA_TARGET)).as_kwargs(),
         )
     sim = Simulation(world, timestep=timestep)
     if camera_res is not None:
