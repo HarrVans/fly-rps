@@ -8,6 +8,8 @@ from flygym import Simulation
 from flygym.anatomy import BodySegment, ContactBodiesPreset
 from flygym.compose import FlatGroundWorld
 from flygym.utils.math import Rotation3D
+
+from fly_rps.arena import add_pads
 from flygym_demo.complex_terrain import (
     HybridControllerObservation,
     HybridTurningController,
@@ -62,6 +64,7 @@ def build_rig(
     arena and a renderer, so grab_frame() works."""
     fly = make_locomotion_fly(name="fly", add_adhesion=True, colorize=True)
     world = FlatGroundWorld()
+    add_pads(world)
     world.add_fly(
         fly,
         [0, 0, 0.8],                           # spawn position in mm (x, y, z)
