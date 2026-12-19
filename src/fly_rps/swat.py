@@ -11,7 +11,7 @@ import numpy as np
 from flygym.utils.mjcf import GEOM_TYPES
 
 N_SIZES = 14              # number of shadow sizes between start and end
-R_START = 0.8             # mm; half the shadow's width when the swing begins
+R_START = 1.4             # mm; half the shadow's width while hovering, and when a swing begins
 R_END = 3.2               # mm; half the shadow's width when it lands (so it is 6.4 mm across)
 SWING_S = 0.3             # seconds from start of swing to landing
 IMPACT_HOLD_S = 0.25      # seconds the landed swatter stays down

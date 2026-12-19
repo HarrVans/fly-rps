@@ -11,6 +11,7 @@ from flygym.utils.math import Rotation3D
 
 from fly_rps.arena import add_pads
 from fly_rps.swat import add_swatter
+from fly_rps.trivia import add_answer_pads
 from flygym_demo.complex_terrain import (
     HybridControllerObservation,
     HybridTurningController,
@@ -22,7 +23,7 @@ from flygym_demo.complex_terrain import (
 
 
 ARENA_CAMERA = "arena"
-CAMERA_POS = (-12.0, 0.0, 18.0)      # mm; about 45 degrees down onto the arena
+CAMERA_POS = (-16.5, 0.0, 22.5)      # mm; about 45 degrees down onto the arena
 CAMERA_TARGET = (6.0, 0.0, 0.0)
 CAMERA_FOVY = 45.0
 
@@ -70,6 +71,7 @@ def build_rig(
     world = FlatGroundWorld()
     add_pads(world)
     add_swatter(world)
+    add_answer_pads(world)
     world.add_fly(
         fly,
         [0, 0, 0.8],                           # spawn position in mm (x, y, z)

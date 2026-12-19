@@ -17,11 +17,14 @@ SAFE_X = (1.0, 25.0)                 # mm; if the fly gets outside this box it t
 SAFE_Y = (-12.0, 12.0)               # (the camera sees about x -4 to 31 and y +/-15 at the edges)
 RETURN_MARGIN = 3.0                  # mm; it heads for a point this far inside the box
 ARRIVE_DIST = 1.5                    # mm; close enough to a target
-LEG_LENGTH = (4.0, 10.0)             # mm; how far each wander leg goes
-LEG_DRIVE = (0.9, 1.1)             # forward drive per leg (0.8 is the usual walking speed)
-RETARGET_EVERY = (0.6, 1.8)          # seconds; the fly may change its mind this often
-PAUSE_RANGE = (0.2, 0.8)             # seconds standing still between legs
-PAUSE_CHANCE = 0.65                  # chance of pausing at all after a leg
+LEG_LENGTH = (2.0, 6.0)              # mm; how far each quick dash goes
+LEG_DRIVE = (0.9, 1.05)              # forward drive per dash (0.8 is the usual walking speed)
+LEG_ANGLE = 1.2                      # radians; a dash heads within this of where the fly is facing
+RETARGET_EVERY = (5.0, 10.0)         # seconds; effectively never, dashes are short
+PAUSE_RANGE = (1.5, 5.0)             # seconds standing still between dashes
+PAUSE_CHANCE = 1.0                   # chance of pausing after a dash (1.0 = always)
+FIRST_PAUSE = (1.0, 3.0)             # seconds the fly stays still at the very start
+AFTER_ESCAPE_PAUSE = 0.8             # seconds frozen after running away
 ESCAPE_DISTANCE = 16.0               # mm
 ESCAPE_MAX_S = 1.2
 ESCAPE_BASE, ESCAPE_TURN = 1.0, 0.2  # faster walking than normal
@@ -31,10 +34,15 @@ ZIGZAG_ANGLE = math.radians(50)
 
 
 class FlyBehaviour:
-    def __init__(self, rig: FlyRig, turn_sign: float, rng: np.random.Generator):
+    def __init__(self, rig: FlyRig, turn_sign: float, rng: np.random.Generator,
+                 wander_x=WANDER_X, wander_y=WANDER_Y, pause_range=PAUSE_RANGE,
+                 first_pause=FIRST_PAUSE, dash_seconds=None, leg_length=LEG_LENGTH):
         self.rig, self.turn_sign, self.rng = rig, turn_sign, rng
+        self.wander_x, self.wander_y, self.pause_range = wander_x, wander_y, pause_range
+        self.dash_seconds, self.leg_length = dash_seconds, leg_length      # dash_seconds: stop each dash after this long
+        self.leg_start = 0.0
         self.state = "pause"
-        self.until = 0.0
+        self.until = float(rng.uniform(*first_pause))
         self.waypoint = np.zeros(2)
         self.leg_drive = 0.8
         self.retarget_at = 0.0
@@ -66,10 +74,11 @@ class FlyBehaviour:
         return float(np.hypot(*(thorax_xy(self.rig) - self.waypoint)))
 
     def _pick_leg(self, now: float) -> None:
-        angle = self.rng.uniform(0, 2 * math.pi)
-        goal = thorax_xy(self.rig) + self.rng.uniform(*LEG_LENGTH) * np.array([math.cos(angle), math.sin(angle)])
-        self.waypoint = np.array([np.clip(goal[0], *WANDER_X), np.clip(goal[1], *WANDER_Y)])
+        angle = yaw(self.rig) + self.rng.uniform(-LEG_ANGLE, LEG_ANGLE)     # mostly straight ahead
+        goal = thorax_xy(self.rig) + self.rng.uniform(*self.leg_length) * np.array([math.cos(angle), math.sin(angle)])
+        self.waypoint = np.array([np.clip(goal[0], *self.wander_x), np.clip(goal[1], *self.wander_y)])
         self.leg_drive = self.rng.uniform(*LEG_DRIVE)
+        self.leg_start = now
         self.retarget_at = now + self.rng.uniform(*RETARGET_EVERY)
 
     def _wander_signal(self) -> np.ndarray:
@@ -96,9 +105,10 @@ class FlyBehaviour:
             self._pick_leg(now)
             self.state = "wander"
         if self.state == "wander":
-            if self._distance_to_waypoint() < ARRIVE_DIST:
+            timed_out = self.dash_seconds is not None and now - self.leg_start >= self.dash_seconds
+            if timed_out or self._distance_to_waypoint() < ARRIVE_DIST:
                 self.state = "pause"
-                pause = self.rng.uniform(*PAUSE_RANGE) if self.rng.random() < PAUSE_CHANCE else 0.0
+                pause = self.rng.uniform(*self.pause_range) if self.rng.random() < PAUSE_CHANCE else 0.0
                 self.until = now + pause
             elif now >= self.retarget_at:
                 self._pick_leg(now)                # changed its mind
@@ -107,7 +117,7 @@ class FlyBehaviour:
                 return self._wander_signal()
         elif self.state == "escape":
             if now >= self.until or self._distance_to_waypoint() < ARRIVE_DIST:
-                self.state, self.until = "pause", now + 0.2
+                self.state, self.until = "pause", now + AFTER_ESCAPE_PAUSE
             else:
                 if now >= self.next_zigzag:
                     self._aim_escape(self.escape_direction + self.rng.uniform(-ZIGZAG_ANGLE, ZIGZAG_ANGLE))

@@ -1,0 +1,22 @@
+[
+  {"question": "What is the capital city of Australia?",
+   "answers": ["Sydney", "Melbourne", "Canberra", "Perth"], "correct": "C"},
+  {"question": "Which planet is known as the Red Planet?",
+   "answers": ["Venus", "Mars", "Jupiter", "Mercury"], "correct": "B"},
+  {"question": "Who painted the Mona Lisa?",
+   "answers": ["Michelangelo", "Raphael", "Botticelli", "Leonardo da Vinci"], "correct": "D"},
+  {"question": "What is the chemical symbol for gold?",
+   "answers": ["Au", "Ag", "Gd", "Go"], "correct": "A"},
+  {"question": "How many legs does an adult insect have?",
+   "answers": ["4", "6", "8", "10"], "correct": "B"},
+  {"question": "Which is the largest ocean on Earth?",
+   "answers": ["Atlantic", "Indian", "Arctic", "Pacific"], "correct": "D"},
+  {"question": "Who wrote the novel Pride and Prejudice?",
+   "answers": ["Charlotte Bronte", "Mary Shelley", "Jane Austen", "George Eliot"], "correct": "C"},
+  {"question": "What is the square root of 144?",
+   "answers": ["12", "14", "16", "10"], "correct": "A"},
+  {"question": "In which year did humans first land on the Moon?",
+   "answers": ["1959", "1965", "1972", "1969"], "correct": "D"},
+  {"question": "Which gas do plants take in from the air for photosynthesis?",
+   "answers": ["Oxygen", "Carbon dioxide", "Nitrogen", "Hydrogen"], "correct": "B"}
+]
